@@ -1,0 +1,84 @@
+# Meticulous
+
+## Überblick
+
+Diese Integration bringt deine **Meticulous-Espressomaschine** in Gladys. Sie verfolgt die Maschine live (Status, Wassertemperatur, Druck, Waage, geladenes Profil, Heizung), merkt sich den letzten Bezug (Ertrag, Zeit, Spitzendruck, Kurve) und lässt deine Szenen die Maschine vorheizen, ein Profil laden, die Waage tarieren, sie stoppen und – wenn du es erlaubst – einen Bezug starten.
+
+Typische Anwendungen: die Maschine vorheizen, wenn der Wecker klingelt, eine Sprachansage bekommen, wenn sie heiß ist und auf dich wartet, jeden Bezug protokollieren, die Kurve des letzten Bezugs auf dem Dashboard zeigen.
+
+Alles bleibt in deinem Netzwerk: Gladys spricht direkt mit der Maschine, über dieselbe API wie die Meticulous-App. Kein Konto, keine Cloud.
+
+## Voraussetzungen
+
+- Gladys Assistant 5.3.0 oder neuer.
+- Eine Meticulous-Espressomaschine im selben Netzwerk wie Gladys (WLAN in der Meticulous-App eingerichtet).
+- Optional: ihre Adresse (`meticulous.local` oder die IP-Adresse aus den WLAN-Einstellungen der Maschine), falls die Suche sie nicht findet.
+
+## Konfiguration
+
+1. **Maschinen im Netzwerk finden**: standardmäßig an. Gladys durchsucht das lokale Netzwerk (mDNS, Dienst `_meticulous._tcp`) beim Start und bei jeder Suche.
+2. **Adressen der Maschinen**: mit der Suche optional. Durch Kommas getrennte Adressen, zum Beispiel `meticulous.local` oder `192.168.1.40` (Port 80, wenn du keinen angibst).
+3. **Start eines Bezugs erlauben**: standardmäßig aus. Gladys kann immer vorheizen, stoppen, tarieren und ein Profil laden; ein Bezug oder ein Spülen lässt Wasser fließen, daher dieser Schalter. Aktiviere ihn nur, wenn du Tasse und Kaffee bereitstellst, bevor deine Szenen die Maschine starten.
+4. **Sprache der Texte**: die Sprache der Funktionsnamen und der an Szenen übergebenen Texte. Automatisch folgt der Sprache des zuletzt angezeigten Widgets.
+5. Drücke **Verbindung testen**: Die Integration sucht die Maschinen und zeigt, was jede antwortet (Status, Profile, Bezüge).
+
+## Verwendung
+
+### Geräte
+
+Öffne **Entdecken**: Jede Maschine wird ein Gladys-Gerät, benannt wie in der Meticulous-App. Alle Funktionen sind schreibgeschützt; die Maschine wird über Szenen und die Tasten der Widgets gesteuert.
+
+| Funktion                 | Bedeutung                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| Status                   | Bereit, Vorheizen, Heizt auf, Bereit zum Bezug, Bezug läuft, Abschluss, Spülen, Offline… |
+| Geladenes Profil         | Das Profil, das der nächste Bezug ausführt                                               |
+| Wassertemperatur         | °C                                                                                       |
+| Druck                    | bar, live während eines Bezugs                                                           |
+| Waage (g)                | Das Gewicht auf der Waage, auf das Gramm genau                                           |
+| Heizung aus in           | Sekunden, bis die Heizung nach dem Vorheizen von selbst ausgeht (0: aus)                 |
+| Letzter Bezug (g)        | Der Ertrag des letzten Bezugs                                                            |
+| Dauer des letzten Bezugs | Sekunden                                                                                 |
+| Bezüge gesamt            | Die Zahl der von der Maschine gespeicherten Bezüge                                       |
+
+Während eines Bezugs werden die Werte alle 5 Sekunden gesendet, im Ruhezustand jede Minute. Ein Statuswechsel wird sofort gesendet.
+
+### Dashboard-Widgets
+
+![Generierte Illustration der drei Widgets: die Espressomaschine mit Kacheln, Status und Tasten, die Kurve des letzten Bezugs und die Profile der Maschine – kein Screenshot](https://raw.githubusercontent.com/William-De71/gladys-meticulous/main/docs/assets/widgets.de.png)
+
+- **Espressomaschine**: Wassertemperatur, Druck und Waage, der Status, das geladene Profil, die Heizung und der letzte Bezug; Tasten **Vorheizen**, **Tarieren**, **Profil laden** (aus einer Liste wählen) und **Starten** (wenn erlaubt, mit Bestätigung) oder **Stoppen** während eines Bezugs.
+- **Letzter Bezug**: die Kurve des letzten Bezugs (Druck, Fluss und Gewicht; das Gewicht wird durch 10 geteilt, um die Skala zu teilen), Ertrag, Zeit und Spitzendruck.
+- **Espresso-Profile**: die Profile der Maschine, das geladene zuerst, mit Temperatur, Zielgewicht und Zahl der Bezüge, und eine Taste **Profil laden**.
+
+Jedes Widget kann an eine Maschine gebunden werden (Einstellung „Maschine“); leer zeigt es die erste.
+
+### Szenen
+
+Auslöser:
+
+- **Bezug gestartet**: Die Extraktion beginnt.
+- **Bereit zum Bezug**: Das Wasser ist heiß und die Maschine wartet auf einen Druck auf das Rad.
+- **Bezug beendet**: Der Bezug ist fertig und gespeichert, mit Profil, Ertrag (g), Zeit (s), Spitzendruck (bar) und einer fertigen Zusammenfassung („Italian: 36,2 g in 28 s, bis 9,1 bar.“).
+- **Meldung der Maschine**: Die Maschine zeigt eine Meldung auf ihrem Bildschirm.
+- **Verbindung verloren oder zurück**: Die Maschine antwortet seit 90 Sekunden nicht mehr (ausgeschaltet, WLAN) oder antwortet wieder.
+
+Aktionen: **Vorheizen**, **Profil laden** (nach Namen oder dessen Anfang), **Bezug starten** (erfordert „Start eines Bezugs erlauben“; wartet die Maschine auf den Druck, bestätigt die Aktion den Start), **Stoppen**, **Waage tarieren**, **Spülen** (erfordert „Start eines Bezugs erlauben“) und **Letzten Bezug lesen** (für eine Nachricht oder eine Sprachantwort).
+
+Beispiele:
+
+- Werktags um 6:45 → Vorheizen → Profil „Italian“ laden.
+- Wenn die Maschine bereit zum Bezug ist → „Deine Kaffeemaschine ist bereit“ in der Küche ansagen.
+- Wenn ein Bezug beendet ist → `{{triggerEvent.data.summary}}` an dein Handy senden.
+
+### Transport
+
+Nur lokal: Die Integration erreicht die Maschine auf Port 80 deines Netzwerks, liest sie über ihre REST-API und empfängt ihre Live-Ereignisse über Socket.IO (WebSocket). Die mDNS-Suche macht Gladys selbst, da der Container der Integration es nicht kann. Die API der Maschine hat kein Passwort: Jeder in deinem Netzwerk kann sie steuern, mit oder ohne Gladys.
+
+## Fehlerbehebung
+
+- **„Keine Maschine gefunden“**: Die Suche hat nichts gefunden. Prüfe, ob die Maschine eingeschaltet und im selben Netzwerk ist, oder gib ihre Adresse unter „Adressen der Maschinen“ ein.
+- **„keine antwortet gerade“**: Die Maschine ist ausgeschaltet oder im Ruhezustand; die Integration verbindet sich von selbst, sobald sie zurück ist.
+- **„Start aus Gladys ist aus“**: Aktiviere „Start eines Bezugs erlauben“ in der Konfiguration.
+- **„Die Maschine hat abgelehnt“**: Die Maschine ist beschäftigt (während eines Bezugs lädt sie kein Profil) oder ein Alarm ist aktiv (ein überlasteter Motor muss ruhen): Schau auf ihren Bildschirm.
+- **Das Gewicht scheint falsch**: Tariere die Waage (Taste **Tarieren**) mit einer leeren Tasse.
+- Für eine Fehlermeldung: die Versionen von Gladys und der Integration, das Ergebnis von „Verbindung testen“ und die Logs der Integration (Integrationen → Meticulous).

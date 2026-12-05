@@ -1,0 +1,1136 @@
+{
+  "manifest_version": 1,
+  "type": "device",
+  "name": "Meticulous",
+  "description": {
+    "en": "Meticulous espresso machines: live status, pressure, scale, shots, profiles, preheat.",
+    "fr": "Machines à espresso Meticulous : état en direct, pression, balance, shots, profils.",
+    "de": "Meticulous-Espressomaschinen: Live-Status, Druck, Waage, Bezüge, Profile, Vorheizen.",
+    "es": "Cafeteras Meticulous: estado en directo, presión, báscula, shots, perfiles, precalentar."
+  },
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/william-de71/gladys-meticulous:0.1.0",
+  "gladys_version": ">=5.3.0",
+  "categories": ["appliances"],
+  "keywords": [
+    "Meticulous",
+    "espresso",
+    "coffee",
+    "café",
+    "Kaffee",
+    "cafetera",
+    "barista",
+    "shot",
+    "Siebträger",
+    "machine à café"
+  ],
+  "cover_image": "https://raw.githubusercontent.com/William-De71/gladys-meticulous/main/cover.jpg",
+  "transports": ["local"],
+  "network_discovery": [
+    {
+      "type": "mdns",
+      "service": "_meticulous._tcp"
+    }
+  ],
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Meticulous machine",
+        "fr": "Machine Meticulous",
+        "de": "Meticulous-Maschine",
+        "es": "Máquina Meticulous"
+      },
+      "description": {
+        "en": "The integration talks to the machine on your local network, without any account or cloud: the same API the Meticulous app uses. The machine is found by itself when discovery is on; otherwise type its address (meticulous.local, or the IP address shown in its Wi-Fi settings). Leave the machine on the network: when it is switched off, the integration waits for it.",
+        "fr": "L’intégration dialogue avec la machine sur votre réseau local, sans compte ni cloud : la même API que l’application Meticulous. La machine est trouvée toute seule quand la découverte est activée ; sinon, saisissez son adresse (meticulous.local, ou l’adresse IP affichée dans ses réglages Wi-Fi). Quand elle est éteinte, l’intégration l’attend.",
+        "de": "Die Integration spricht im lokalen Netzwerk mit der Maschine, ohne Konto und ohne Cloud: dieselbe API wie die Meticulous-App. Die Maschine wird von selbst gefunden, wenn die Suche aktiv ist; sonst gib ihre Adresse ein (meticulous.local oder die IP-Adresse aus ihren WLAN-Einstellungen). Ist sie ausgeschaltet, wartet die Integration auf sie.",
+        "es": "La integración se comunica con la máquina en su red local, sin cuenta ni nube: la misma API que usa la aplicación Meticulous. La máquina se encuentra sola si la búsqueda está activada; si no, escriba su dirección (meticulous.local o la dirección IP de sus ajustes Wi-Fi). Cuando está apagada, la integración la espera."
+      },
+      "links": [
+        {
+          "url": "https://github.com/MeticulousHome/meticulous-backend",
+          "label": {
+            "en": "Meticulous backend (open source)",
+            "fr": "Backend Meticulous (open source)",
+            "de": "Meticulous-Backend (Open Source)",
+            "es": "Backend de Meticulous (código abierto)"
+          }
+        },
+        {
+          "url": "https://github.com/William-De71/gladys-meticulous/blob/main/docs/en.md",
+          "label": {
+            "en": "Integration documentation",
+            "fr": "Documentation de l’intégration",
+            "de": "Dokumentation der Integration",
+            "es": "Documentación de la integración"
+          }
+        }
+      ]
+    },
+    {
+      "key": "machines",
+      "type": "string",
+      "required": false,
+      "label": {
+        "en": "Machine addresses",
+        "fr": "Adresses des machines",
+        "de": "Adressen der Maschinen",
+        "es": "Direcciones de las máquinas"
+      },
+      "description": {
+        "en": "Optional with discovery. Separated by commas; port 80 when absent.",
+        "fr": "Facultatif avec la découverte. Séparées par des virgules ; port 80 si absent.",
+        "de": "Optional mit der Suche. Durch Kommas getrennt; Port 80, wenn keiner angegeben ist.",
+        "es": "Opcional con la búsqueda. Separadas por comas; puerto 80 si no se indica."
+      },
+      "placeholder": {
+        "en": "meticulous.local, 192.168.1.40",
+        "fr": "meticulous.local, 192.168.1.40",
+        "de": "meticulous.local, 192.168.1.40",
+        "es": "meticulous.local, 192.168.1.40"
+      }
+    },
+    {
+      "key": "discovery",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Find the machines on the network",
+        "fr": "Trouver les machines sur le réseau",
+        "de": "Maschinen im Netzwerk finden",
+        "es": "Buscar las máquinas en la red"
+      },
+      "description": {
+        "en": "Gladys looks for the Meticulous service (mDNS) at start-up and at each scan.",
+        "fr": "Gladys cherche le service Meticulous (mDNS) au démarrage et à chaque recherche.",
+        "de": "Gladys sucht den Meticulous-Dienst (mDNS) beim Start und bei jeder Suche.",
+        "es": "Gladys busca el servicio Meticulous (mDNS) al arrancar y en cada búsqueda."
+      }
+    },
+    {
+      "key": "control_section",
+      "type": "section",
+      "label": {
+        "en": "Brewing from Gladys",
+        "fr": "Extraction depuis Gladys",
+        "de": "Bezug aus Gladys",
+        "es": "Extracción desde Gladys"
+      },
+      "description": {
+        "en": "By default Gladys can preheat, stop, tare and load a profile, but never start a shot or a purge: water flows, a cup and coffee must be in place. Turn this on only if you prepare the machine yourself before your scenes start it.",
+        "fr": "Par défaut, Gladys peut préchauffer, arrêter, tarer et charger un profil, mais jamais lancer un shot ni une purge : l’eau coule, une tasse et du café doivent être en place. Activez ceci seulement si vous préparez la machine avant que vos scènes ne la lancent.",
+        "de": "Standardmäßig kann Gladys vorheizen, stoppen, tarieren und ein Profil laden, aber nie einen Bezug oder ein Spülen starten: Wasser fließt, Tasse und Kaffee müssen bereitstehen. Aktiviere dies nur, wenn du die Maschine selbst vorbereitest, bevor deine Szenen sie starten.",
+        "es": "Por defecto, Gladys puede precalentar, detener, tarar y cargar un perfil, pero nunca iniciar un shot ni una purga: sale agua, la taza y el café deben estar listos. Actívelo solo si prepara usted la máquina antes de que sus escenas la inicien."
+      }
+    },
+    {
+      "key": "allow_brewing",
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "en": "Allow starting a shot",
+        "fr": "Autoriser le lancement d’un shot",
+        "de": "Start eines Bezugs erlauben",
+        "es": "Permitir iniciar un shot"
+      },
+      "description": {
+        "en": "Start and purge from scenes and widgets.",
+        "fr": "Démarrage et purge depuis les scènes et les widgets.",
+        "de": "Start und Spülen aus Szenen und Widgets.",
+        "es": "Inicio y purga desde escenas y widgets."
+      }
+    },
+    {
+      "key": "options",
+      "type": "section",
+      "label": {
+        "en": "Options",
+        "fr": "Options",
+        "de": "Optionen",
+        "es": "Opciones"
+      }
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "default": "auto",
+      "label": {
+        "en": "Language of the texts",
+        "fr": "Langue des textes",
+        "de": "Sprache der Texte",
+        "es": "Idioma de los textos"
+      },
+      "description": {
+        "en": "Feature names and the texts given to scenes. Automatic: the language of the last widget shown.",
+        "fr": "Noms des fonctionnalités et textes transmis aux scènes. Automatique : la langue du dernier widget affiché.",
+        "de": "Namen der Funktionen und an Szenen übergebene Texte. Automatisch: die Sprache des zuletzt angezeigten Widgets.",
+        "es": "Nombres de las funciones y textos pasados a las escenas. Automático: el idioma del último widget mostrado."
+      },
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "fr": "Automatique",
+            "de": "Automatisch",
+            "es": "Automático"
+          }
+        },
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "English",
+            "de": "English",
+            "es": "English"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "Français",
+            "fr": "Français",
+            "de": "Français",
+            "es": "Français"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "Deutsch",
+            "fr": "Deutsch",
+            "de": "Deutsch",
+            "es": "Deutsch"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Español",
+            "fr": "Español",
+            "de": "Español",
+            "es": "Español"
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "key": "test_connection",
+      "timeout_seconds": 60,
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "description": {
+        "en": "Looks for the machines and shows what each one answers.",
+        "fr": "Cherche les machines et affiche ce que chacune répond.",
+        "de": "Sucht die Maschinen und zeigt, was jede antwortet.",
+        "es": "Busca las máquinas y muestra lo que responde cada una."
+      }
+    }
+  ],
+  "widgets": [
+    {
+      "key": "machine",
+      "icon": "coffee",
+      "label": {
+        "en": "Espresso machine",
+        "fr": "Machine à espresso",
+        "de": "Espressomaschine",
+        "es": "Cafetera espresso"
+      },
+      "description": {
+        "en": "Status, temperature, pressure and scale live; preheat, tare, load a profile, start or stop.",
+        "fr": "État, température, pression et balance en direct ; préchauffer, tarer, charger un profil, lancer.",
+        "de": "Status, Temperatur, Druck und Waage live; vorheizen, tarieren, Profil laden, starten oder stoppen.",
+        "es": "Estado, temperatura, presión y báscula en directo; precalentar, tarar, cargar un perfil, iniciar."
+      },
+      "settings": [
+        {
+          "key": "machine",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        }
+      ],
+      "action_timeout_seconds": 30
+    },
+    {
+      "key": "last_shot",
+      "icon": "activity",
+      "label": {
+        "en": "Last shot",
+        "fr": "Dernier shot",
+        "de": "Letzter Bezug",
+        "es": "Último shot"
+      },
+      "description": {
+        "en": "The curve of the last shot: pressure, flow and weight, with its yield and time.",
+        "fr": "La courbe du dernier shot : pression, débit et poids, avec son rendement et sa durée.",
+        "de": "Die Kurve des letzten Bezugs: Druck, Fluss und Gewicht, mit Ertrag und Zeit.",
+        "es": "La curva del último shot: presión, caudal y peso, con su rendimiento y tiempo."
+      },
+      "settings": [
+        {
+          "key": "machine",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        }
+      ],
+      "action_timeout_seconds": 30
+    },
+    {
+      "key": "profiles",
+      "icon": "list",
+      "label": {
+        "en": "Espresso profiles",
+        "fr": "Profils d’espresso",
+        "de": "Espresso-Profile",
+        "es": "Perfiles de espresso"
+      },
+      "description": {
+        "en": "The profiles of the machine, the loaded one first, and a button to load another one.",
+        "fr": "Les profils de la machine, celui qui est chargé en premier, et un bouton pour en charger un autre.",
+        "de": "Die Profile der Maschine, das geladene zuerst, und eine Taste zum Laden eines anderen.",
+        "es": "Los perfiles de la máquina, el cargado primero, y un botón para cargar otro."
+      },
+      "settings": [
+        {
+          "key": "machine",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        }
+      ],
+      "action_timeout_seconds": 30
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "shot_started",
+      "label": {
+        "en": "Meticulous: shot started",
+        "fr": "Meticulous : shot lancé",
+        "de": "Meticulous: Bezug gestartet",
+        "es": "Meticulous: shot iniciado"
+      },
+      "description": {
+        "en": "The extraction begins (after the heating and the push).",
+        "fr": "L’extraction commence (après la chauffe et l’appui).",
+        "de": "Die Extraktion beginnt (nach dem Aufheizen und dem Drücken).",
+        "es": "La extracción empieza (tras el calentamiento y la pulsación)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Leave empty for any machine.",
+            "fr": "Laissez vide pour toute machine.",
+            "de": "Leer lassen für jede Maschine.",
+            "es": "Déjelo vacío para cualquier máquina."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "machine",
+          "type": "string",
+          "label": {
+            "en": "Machine name",
+            "fr": "Nom de la machine",
+            "de": "Name der Maschine",
+            "es": "Nombre de la máquina"
+          }
+        },
+        {
+          "key": "profile",
+          "type": "string",
+          "label": {
+            "en": "Profile",
+            "fr": "Profil",
+            "de": "Profil",
+            "es": "Perfil"
+          }
+        }
+      ]
+    },
+    {
+      "key": "ready_to_brew",
+      "label": {
+        "en": "Meticulous: ready to brew",
+        "fr": "Meticulous : prête à extraire",
+        "de": "Meticulous: bereit zum Bezug",
+        "es": "Meticulous: lista para extraer"
+      },
+      "description": {
+        "en": "The water is hot and the machine waits for a push on the dial: time to come to the kitchen.",
+        "fr": "L’eau est chaude et la machine attend un appui sur la molette : il est temps de venir en cuisine.",
+        "de": "Das Wasser ist heiß und die Maschine wartet auf einen Druck auf das Rad: Zeit, in die Küche zu kommen.",
+        "es": "El agua está caliente y la máquina espera una pulsación en el dial: es hora de ir a la cocina."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Leave empty for any machine.",
+            "fr": "Laissez vide pour toute machine.",
+            "de": "Leer lassen für jede Maschine.",
+            "es": "Déjelo vacío para cualquier máquina."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "machine",
+          "type": "string",
+          "label": {
+            "en": "Machine name",
+            "fr": "Nom de la machine",
+            "de": "Name der Maschine",
+            "es": "Nombre de la máquina"
+          }
+        },
+        {
+          "key": "profile",
+          "type": "string",
+          "label": {
+            "en": "Profile",
+            "fr": "Profil",
+            "de": "Profil",
+            "es": "Perfil"
+          }
+        }
+      ]
+    },
+    {
+      "key": "shot_finished",
+      "label": {
+        "en": "Meticulous: shot finished",
+        "fr": "Meticulous : shot terminé",
+        "de": "Meticulous: Bezug beendet",
+        "es": "Meticulous: shot terminado"
+      },
+      "description": {
+        "en": "The shot is over and saved: its yield, time and peak pressure.",
+        "fr": "Le shot est terminé et enregistré : son rendement, sa durée et sa pression maximale.",
+        "de": "Der Bezug ist beendet und gespeichert: Ertrag, Zeit und Spitzendruck.",
+        "es": "El shot ha terminado y se ha guardado: su rendimiento, tiempo y presión máxima."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Leave empty for any machine.",
+            "fr": "Laissez vide pour toute machine.",
+            "de": "Leer lassen für jede Maschine.",
+            "es": "Déjelo vacío para cualquier máquina."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "machine",
+          "type": "string",
+          "label": {
+            "en": "Machine name",
+            "fr": "Nom de la machine",
+            "de": "Name der Maschine",
+            "es": "Nombre de la máquina"
+          }
+        },
+        {
+          "key": "profile",
+          "type": "string",
+          "label": {
+            "en": "Profile",
+            "fr": "Profil",
+            "de": "Profil",
+            "es": "Perfil"
+          }
+        },
+        {
+          "key": "weight_g",
+          "type": "number",
+          "label": {
+            "en": "Yield (g)",
+            "fr": "Rendement (g)",
+            "de": "Ertrag (g)",
+            "es": "Rendimiento (g)"
+          }
+        },
+        {
+          "key": "duration_s",
+          "type": "number",
+          "label": {
+            "en": "Time (s)",
+            "fr": "Durée (s)",
+            "de": "Zeit (s)",
+            "es": "Tiempo (s)"
+          }
+        },
+        {
+          "key": "max_pressure_bar",
+          "type": "number",
+          "label": {
+            "en": "Peak pressure (bar)",
+            "fr": "Pression maximale (bar)",
+            "de": "Spitzendruck (bar)",
+            "es": "Presión máxima (bar)"
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          }
+        }
+      ]
+    },
+    {
+      "key": "machine_message",
+      "label": {
+        "en": "Meticulous: message of the machine",
+        "fr": "Meticulous : message de la machine",
+        "de": "Meticulous: Meldung der Maschine",
+        "es": "Meticulous: mensaje de la máquina"
+      },
+      "description": {
+        "en": "The machine shows a message on its screen (an alarm, a reminder, an update).",
+        "fr": "La machine affiche un message sur son écran (une alarme, un rappel, une mise à jour).",
+        "de": "Die Maschine zeigt eine Meldung auf ihrem Bildschirm (Alarm, Erinnerung, Update).",
+        "es": "La máquina muestra un mensaje en su pantalla (una alarma, un recordatorio, una actualización)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Leave empty for any machine.",
+            "fr": "Laissez vide pour toute machine.",
+            "de": "Leer lassen für jede Maschine.",
+            "es": "Déjelo vacío para cualquier máquina."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "machine",
+          "type": "string",
+          "label": {
+            "en": "Machine name",
+            "fr": "Nom de la machine",
+            "de": "Name der Maschine",
+            "es": "Nombre de la máquina"
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Message",
+            "fr": "Message",
+            "de": "Meldung",
+            "es": "Mensaje"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_changed",
+      "label": {
+        "en": "Meticulous: connection lost or back",
+        "fr": "Meticulous : connexion perdue ou rétablie",
+        "de": "Meticulous: Verbindung verloren oder zurück",
+        "es": "Meticulous: conexión perdida o recuperada"
+      },
+      "description": {
+        "en": "The machine stops answering for 90 seconds (switched off, Wi-Fi) or answers again.",
+        "fr": "La machine ne répond plus depuis 90 secondes (éteinte, Wi-Fi) ou répond de nouveau.",
+        "de": "Die Maschine antwortet seit 90 Sekunden nicht mehr (ausgeschaltet, WLAN) oder antwortet wieder.",
+        "es": "La máquina deja de responder durante 90 segundos (apagada, Wi-Fi) o vuelve a responder."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Leave empty for any machine.",
+            "fr": "Laissez vide pour toute machine.",
+            "de": "Leer lassen für jede Maschine.",
+            "es": "Déjelo vacío para cualquier máquina."
+          }
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "required": false,
+          "label": {
+            "en": "Connection",
+            "fr": "Connexion",
+            "de": "Verbindung",
+            "es": "Conexión"
+          },
+          "description": {
+            "en": "Leave empty for both.",
+            "fr": "Laissez vide pour les deux.",
+            "de": "Leer lassen für beide.",
+            "es": "Déjelo vacío para ambos."
+          },
+          "options": [
+            {
+              "value": "lost",
+              "label": {
+                "en": "Lost",
+                "fr": "Perdue",
+                "de": "Verloren",
+                "es": "Perdida"
+              }
+            },
+            {
+              "value": "back",
+              "label": {
+                "en": "Back",
+                "fr": "Rétablie",
+                "de": "Zurück",
+                "es": "Recuperada"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "machine",
+          "type": "string",
+          "label": {
+            "en": "Machine name",
+            "fr": "Nom de la machine",
+            "de": "Name der Maschine",
+            "es": "Nombre de la máquina"
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "Connection (lost / back)",
+            "fr": "Connexion (lost / back)",
+            "de": "Verbindung (lost / back)",
+            "es": "Conexión (lost / back)"
+          }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": {
+            "en": "Error",
+            "fr": "Erreur",
+            "de": "Fehler",
+            "es": "Error"
+          }
+        }
+      ]
+    }
+  ],
+  "scene_actions": [
+    {
+      "key": "preheat",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Meticulous: preheat",
+        "fr": "Meticulous : préchauffer",
+        "de": "Meticulous: vorheizen",
+        "es": "Meticulous: precalentar"
+      },
+      "description": {
+        "en": "Heats the machine up; it turns its heater off by itself after the delay set on the machine.",
+        "fr": "Fait chauffer la machine ; elle coupe sa chauffe seule après le délai réglé sur la machine.",
+        "de": "Heizt die Maschine auf; sie schaltet die Heizung nach der eingestellten Zeit selbst aus.",
+        "es": "Calienta la máquina; apaga sola el calentador tras el tiempo ajustado en la máquina."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        }
+      ]
+    },
+    {
+      "key": "load_profile",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Meticulous: load a profile",
+        "fr": "Meticulous : charger un profil",
+        "de": "Meticulous: Profil laden",
+        "es": "Meticulous: cargar un perfil"
+      },
+      "description": {
+        "en": "Loads a saved profile, by its name (or the beginning of it). Refused during a shot.",
+        "fr": "Charge un profil enregistré, par son nom (ou son début). Refusé pendant un shot.",
+        "de": "Lädt ein gespeichertes Profil nach Namen (oder dessen Anfang). Während eines Bezugs abgelehnt.",
+        "es": "Carga un perfil guardado, por su nombre (o su comienzo). Rechazado durante un shot."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        },
+        {
+          "key": "profile",
+          "type": "string",
+          "required": true,
+          "label": {
+            "en": "Profile",
+            "fr": "Profil",
+            "de": "Profil",
+            "es": "Perfil"
+          },
+          "description": {
+            "en": "Its name as on the machine. Scene variables are allowed.",
+            "fr": "Son nom tel que sur la machine. Les variables de scène sont acceptées.",
+            "de": "Sein Name wie auf der Maschine. Szenenvariablen sind erlaubt.",
+            "es": "Su nombre como en la máquina. Se admiten variables de escena."
+          },
+          "placeholder": {
+            "en": "Italian",
+            "fr": "Italian",
+            "de": "Italian",
+            "es": "Italian"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "profile_name",
+          "type": "string",
+          "label": {
+            "en": "Profile loaded",
+            "fr": "Profil chargé",
+            "de": "Geladenes Profil",
+            "es": "Perfil cargado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "start_shot",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Meticulous: start a shot",
+        "fr": "Meticulous : lancer un shot",
+        "de": "Meticulous: Bezug starten",
+        "es": "Meticulous: iniciar un shot"
+      },
+      "description": {
+        "en": "Starts the loaded profile, or confirms the start when the machine waits for the push. Needs “Allow starting a shot” in the configuration.",
+        "fr": "Lance le profil chargé, ou confirme le départ quand la machine attend l’appui. Nécessite « Autoriser le lancement d’un shot » dans la configuration.",
+        "de": "Startet das geladene Profil oder bestätigt den Start, wenn die Maschine auf den Druck wartet. Erfordert „Start eines Bezugs erlauben“ in der Konfiguration.",
+        "es": "Inicia el perfil cargado, o confirma el inicio cuando la máquina espera la pulsación. Requiere «Permitir iniciar un shot» en la configuración."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        }
+      ]
+    },
+    {
+      "key": "stop",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Meticulous: stop",
+        "fr": "Meticulous : arrêter",
+        "de": "Meticulous: stoppen",
+        "es": "Meticulous: detener"
+      },
+      "description": {
+        "en": "Stops what the machine is doing (a shot, a purge, the heating).",
+        "fr": "Arrête ce que fait la machine (un shot, une purge, la chauffe).",
+        "de": "Stoppt, was die Maschine gerade tut (Bezug, Spülen, Aufheizen).",
+        "es": "Detiene lo que hace la máquina (un shot, una purga, el calentamiento)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        }
+      ]
+    },
+    {
+      "key": "tare",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Meticulous: tare the scale",
+        "fr": "Meticulous : tarer la balance",
+        "de": "Meticulous: Waage tarieren",
+        "es": "Meticulous: tarar la báscula"
+      },
+      "description": {
+        "en": "Sets the scale of the machine to zero.",
+        "fr": "Remet la balance de la machine à zéro.",
+        "de": "Setzt die Waage der Maschine auf null.",
+        "es": "Pone a cero la báscula de la máquina."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        }
+      ]
+    },
+    {
+      "key": "purge",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Meticulous: purge",
+        "fr": "Meticulous : purger",
+        "de": "Meticulous: spülen",
+        "es": "Meticulous: purgar"
+      },
+      "description": {
+        "en": "Runs a purge (water flows through the group). Needs “Allow starting a shot” in the configuration.",
+        "fr": "Lance une purge (l’eau traverse le groupe). Nécessite « Autoriser le lancement d’un shot » dans la configuration.",
+        "de": "Startet ein Spülen (Wasser fließt durch die Brühgruppe). Erfordert „Start eines Bezugs erlauben“ in der Konfiguration.",
+        "es": "Inicia una purga (el agua pasa por el grupo). Requiere «Permitir iniciar un shot» en la configuración."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        }
+      ]
+    },
+    {
+      "key": "last_shot",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Meticulous: read the last shot",
+        "fr": "Meticulous : lire le dernier shot",
+        "de": "Meticulous: letzten Bezug lesen",
+        "es": "Meticulous: leer el último shot"
+      },
+      "description": {
+        "en": "The last shot of the machine, for a message or a spoken answer.",
+        "fr": "Le dernier shot de la machine, pour un message ou une réponse vocale.",
+        "de": "Der letzte Bezug der Maschine, für eine Nachricht oder eine Sprachantwort.",
+        "es": "El último shot de la máquina, para un mensaje o una respuesta de voz."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Machine",
+            "fr": "Machine",
+            "de": "Maschine",
+            "es": "Máquina"
+          },
+          "description": {
+            "en": "Empty: the first machine.",
+            "fr": "Vide : la première machine.",
+            "de": "Leer: die erste Maschine.",
+            "es": "Vacío: la primera máquina."
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "found",
+          "type": "boolean",
+          "label": {
+            "en": "Found",
+            "fr": "Trouvé",
+            "de": "Gefunden",
+            "es": "Encontrado"
+          }
+        },
+        {
+          "key": "profile",
+          "type": "string",
+          "label": {
+            "en": "Profile",
+            "fr": "Profil",
+            "de": "Profil",
+            "es": "Perfil"
+          }
+        },
+        {
+          "key": "weight_g",
+          "type": "number",
+          "label": {
+            "en": "Yield (g)",
+            "fr": "Rendement (g)",
+            "de": "Ertrag (g)",
+            "es": "Rendimiento (g)"
+          }
+        },
+        {
+          "key": "duration_s",
+          "type": "number",
+          "label": {
+            "en": "Time (s)",
+            "fr": "Durée (s)",
+            "de": "Zeit (s)",
+            "es": "Tiempo (s)"
+          }
+        },
+        {
+          "key": "max_pressure_bar",
+          "type": "number",
+          "label": {
+            "en": "Peak pressure (bar)",
+            "fr": "Pression maximale (bar)",
+            "de": "Spitzendruck (bar)",
+            "es": "Presión máxima (bar)"
+          }
+        },
+        {
+          "key": "minutes_ago",
+          "type": "number",
+          "label": {
+            "en": "Minutes ago",
+            "fr": "Il y a (minutes)",
+            "de": "Vor (Minuten)",
+            "es": "Hace (minutos)"
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          }
+        }
+      ]
+    }
+  ]
+}

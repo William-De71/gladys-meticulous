@@ -1,0 +1,407 @@
+{
+  "devices": {
+    "machine": {
+      "external_id": "ext:test-integration:machine:0042",
+      "should_poll": false,
+      "params": ["METICULOUS_HOST", "METICULOUS_PORT", "METICULOUS_SERIAL"],
+      "features": [
+        {
+          "external_id": "ext:test-integration:machine:0042:status",
+          "category": "text",
+          "type": "text",
+          "min": 0,
+          "max": 0,
+          "read_only": true,
+          "has_feedback": false,
+          "supported_options": []
+        },
+        {
+          "external_id": "ext:test-integration:machine:0042:profile",
+          "category": "text",
+          "type": "text",
+          "min": 0,
+          "max": 0,
+          "read_only": true,
+          "has_feedback": false,
+          "supported_options": []
+        },
+        {
+          "external_id": "ext:test-integration:machine:0042:temperature",
+          "category": "temperature-sensor",
+          "type": "decimal",
+          "unit": "celsius",
+          "min": 0,
+          "max": 120,
+          "read_only": true,
+          "has_feedback": false,
+          "supported_options": []
+        },
+        {
+          "external_id": "ext:test-integration:machine:0042:pressure",
+          "category": "pressure-sensor",
+          "type": "decimal",
+          "unit": "bar",
+          "min": 0,
+          "max": 15,
+          "read_only": true,
+          "has_feedback": false,
+          "supported_options": []
+        },
+        {
+          "external_id": "ext:test-integration:machine:0042:weight",
+          "category": "counter-sensor",
+          "type": "decimal",
+          "min": -100,
+          "max": 2000,
+          "read_only": true,
+          "has_feedback": false,
+          "supported_options": []
+        },
+        {
+          "external_id": "ext:test-integration:machine:0042:preheat_remaining",
+          "category": "duration",
+          "type": "integer",
+          "unit": "seconds",
+          "min": 0,
+          "max": 86400,
+          "read_only": true,
+          "has_feedback": false,
+          "supported_options": []
+        },
+        {
+          "external_id": "ext:test-integration:machine:0042:last_shot_weight",
+          "category": "counter-sensor",
+          "type": "decimal",
+          "min": 0,
+          "max": 2000,
+          "read_only": true,
+          "has_feedback": false,
+          "supported_options": []
+        },
+        {
+          "external_id": "ext:test-integration:machine:0042:last_shot_duration",
+          "category": "duration",
+          "type": "decimal",
+          "unit": "seconds",
+          "min": 0,
+          "max": 3600,
+          "read_only": true,
+          "has_feedback": false,
+          "supported_options": []
+        },
+        {
+          "external_id": "ext:test-integration:machine:0042:total_shots",
+          "category": "counter-sensor",
+          "type": "integer",
+          "min": 0,
+          "max": 1000000,
+          "read_only": true,
+          "has_feedback": false,
+          "supported_options": []
+        }
+      ]
+    }
+  },
+  "manifest": {
+    "config_schema": [
+      {
+        "key": "intro",
+        "type": "section"
+      },
+      {
+        "key": "machines",
+        "type": "string"
+      },
+      {
+        "key": "discovery",
+        "type": "boolean"
+      },
+      {
+        "key": "control_section",
+        "type": "section"
+      },
+      {
+        "key": "allow_brewing",
+        "type": "boolean"
+      },
+      {
+        "key": "options",
+        "type": "section"
+      },
+      {
+        "key": "language",
+        "type": "select"
+      }
+    ],
+    "config_options": {
+      "language": ["auto", "en", "fr", "de", "es"]
+    },
+    "actions": ["test_connection"],
+    "widgets": [
+      {
+        "key": "machine",
+        "settings": ["machine"]
+      },
+      {
+        "key": "last_shot",
+        "settings": ["machine"]
+      },
+      {
+        "key": "profiles",
+        "settings": ["machine"]
+      }
+    ],
+    "widget_actions": ["preheat", "tare", "load_profile", "start", "stop"],
+    "scene_triggers": [
+      {
+        "key": "shot_started",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "variables": [
+          {
+            "key": "device",
+            "type": "string"
+          },
+          {
+            "key": "machine",
+            "type": "string"
+          },
+          {
+            "key": "profile",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "ready_to_brew",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "variables": [
+          {
+            "key": "device",
+            "type": "string"
+          },
+          {
+            "key": "machine",
+            "type": "string"
+          },
+          {
+            "key": "profile",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "shot_finished",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "variables": [
+          {
+            "key": "device",
+            "type": "string"
+          },
+          {
+            "key": "machine",
+            "type": "string"
+          },
+          {
+            "key": "profile",
+            "type": "string"
+          },
+          {
+            "key": "weight_g",
+            "type": "number"
+          },
+          {
+            "key": "duration_s",
+            "type": "number"
+          },
+          {
+            "key": "max_pressure_bar",
+            "type": "number"
+          },
+          {
+            "key": "summary",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "machine_message",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "variables": [
+          {
+            "key": "device",
+            "type": "string"
+          },
+          {
+            "key": "machine",
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "connection_changed",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          },
+          {
+            "key": "state",
+            "options": ["lost", "back"]
+          }
+        ],
+        "variables": [
+          {
+            "key": "device",
+            "type": "string"
+          },
+          {
+            "key": "machine",
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "scene_actions": [
+      {
+        "key": "preheat",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "key": "load_profile",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          },
+          {
+            "key": "profile",
+            "options": []
+          }
+        ],
+        "outputs": [
+          {
+            "key": "profile_name",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "start_shot",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "key": "stop",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "key": "tare",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "key": "purge",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "key": "last_shot",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          }
+        ],
+        "outputs": [
+          {
+            "key": "found",
+            "type": "boolean"
+          },
+          {
+            "key": "profile",
+            "type": "string"
+          },
+          {
+            "key": "weight_g",
+            "type": "number"
+          },
+          {
+            "key": "duration_s",
+            "type": "number"
+          },
+          {
+            "key": "max_pressure_bar",
+            "type": "number"
+          },
+          {
+            "key": "minutes_ago",
+            "type": "number"
+          },
+          {
+            "key": "summary",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+Gladys Meticulous integration
+Copyright 2026 William Deren
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It talks to the Meticulous espresso machines of the user's own network.
+Meticulous is a trademark of its owner; this integration is not affiliated
+with nor endorsed by Meticulous.
+
+Protocol knowledge
+------------------
+The REST routes, the Socket.IO events and their payloads come from the open
+source backend of the machine, MeticulousHome/meticulous-backend (GPL-3.0,
+https://github.com/MeticulousHome/meticulous-backend): its route handlers and
+its generated contract bindings/socketio.d.ts. Only facts about the protocol
+were taken; no code was copied from anywhere.
+
+Third-party runtime dependency
+------------------------------
+socket.io-client (MIT license, https://github.com/socketio/socket.io).
