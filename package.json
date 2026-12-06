@@ -33,6 +33,11 @@
     "prettier": "^3.10.1",
     "socket.io": "^4.8.4"
   },
+  "overrides": {
+    "engine.io-client": {
+      "ws": "^8.23.1"
+    }
+  },
   "license": "Apache-2.0",
   "keywords": [
     "gladys-assistant",
